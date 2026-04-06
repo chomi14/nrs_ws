@@ -8,29 +8,7 @@ nrs_callback::nrs_callback()
 nrs_callback::nrs_callback(rclcpp::Node::SharedPtr node)
 : node_(node) // node 멤버에 전달된 node 포인터 저장
 {
-    // Spline Path Callback
-    spline_service = node_->create_service<std_srvs::srv::Empty>(
-        "spline",
-        std::bind(&nrs_callback::splinePathServiceCallback, this,
-                  std::placeholders::_1, std::placeholders::_2));
-
-    // Geodesic (직선) 경로 생성 서비스 콜백 함수
-    straight_service = node_->create_service<std_srvs::srv::Empty>(
-        "straight",
-        std::bind(&nrs_callback::straightPathServiceCallback, this,
-                std::placeholders::_1, std::placeholders::_2));
-
-    // Waypoints 콜백 함수 구현
-    interpolation_service = node_->create_service<std_srvs::srv::Empty>(
-        "interpolation",
-        std::bind(&nrs_callback::PathInterpolationCallback, this,
-                std::placeholders::_1, std::placeholders::_2));
-
-    // Path Delete Callback
-    path_delete_service = node_->create_service<std_srvs::srv::Empty>(
-        "delete",
-        std::bind(&nrs_callback::pathDeleteCallback, this,
-                std::placeholders::_1, std::placeholders::_2));
+	// 서비스 등록은 main(nrs_node_path_generation.cpp)에서만 하도록 변경
 }
 
 //// bool nrs_callback::splinePathServiceCallback(std_srvs::Empty::Request &req, std_srvs::Empty::Response &res)
@@ -43,7 +21,7 @@ bool nrs_callback::splinePathServiceCallback(
 
     RCLCPP_INFO(node_->get_logger(), "Spline path service called. Generating Hermite Spline Path...");
     //// ROS_INFO("Spline path service called. Generating Hermite Spline Path...");
-
+    
     std::ifstream input(mesh_file_path, std::ios::binary);
     Triangle_mesh tmesh;
     n_geodesic.load_stl_file(input, tmesh);
@@ -196,19 +174,22 @@ bool nrs_callback::pathDeleteCallback(
     const std::shared_ptr<std_srvs::srv::Empty::Request> req,
     std::shared_ptr<std_srvs::srv::Empty::Response> res)
 {
-    // (void)req;
-    // (void)res;  // not used variable error prohibition
+    (void)req;
+    (void)res;
 
-    n_visualization.deleteMarkers();
+    ///n_visualization.deleteMarkers();
+
     selected_points.clear();
     geodesic_path.waypoints.clear();
-    nrs_path2::msg::Waypoints empty_waypoints;
-    //// nrs_path::Waypoints empty_waypoints;
-    empty_waypoints.waypoints.clear();
-    interpolated_waypoints_pub->publish(empty_waypoints);
-    //// interpolated_waypoints_pub.publish(empty_waypoints);
-    RCLCPP_INFO(node_->get_logger(), "Path deleted via pathDeleteCallback");
-    //// ROS_INFO("Path deleted via pathDeleteCallback");
+    waypoints_msg.waypoints.clear();
 
+    nrs_path2::msg::Waypoints empty_waypoints;
+    empty_waypoints.waypoints.clear();
+
+    if (interpolated_waypoints_pub) {
+        interpolated_waypoints_pub->publish(empty_waypoints);
+    }
+
+    RCLCPP_INFO(node_->get_logger(), "Path deleted via pathDeleteCallback");
     return true;
 }

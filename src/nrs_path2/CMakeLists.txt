@@ -191,7 +191,7 @@ target_link_libraries(path_projection_wo_interp ${LINK_LIBS})
 #       INSTALL TARGETS      #
 ##############################
 install(DIRECTORY config/ DESTINATION share/${PROJECT_NAME}/config)
-install(DIRECTORY include/ DESTINATION share/${PROJECT_NAME}/include)
+
 install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch)
 install(DIRECTORY rviz/ DESTINATION share/${PROJECT_NAME}/rviz)
 install(DIRECTORY urdf/ DESTINATION share/${PROJECT_NAME}/urdf)
